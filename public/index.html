@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Service usage — daily operations dashboard</title>
+    <meta
+      name="description"
+      content="A one-screen operations dashboard for 30 days of service usage, with automatic week-over-week regressions."
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">▦</div>
+        <div>
+          <h1>Service usage</h1>
+          <p id="subtitle">Last 30 days · loading…</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <span id="meta" class="meta">Connecting…</span>
+        <button class="ghost" id="refresh" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="filters card" aria-label="Filters">
+        <div class="field">
+          <label for="service">Service</label>
+          <select id="service">
+            <option value="all">All services</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="from">From</label>
+          <input id="from" type="date" />
+        </div>
+        <div class="field">
+          <label for="to">To</label>
+          <input id="to" type="date" />
+        </div>
+        <div class="field grow">
+          <label for="q">Search services</label>
+          <input id="q" type="search" placeholder="e.g. payments" autocomplete="off" />
+        </div>
+        <button class="reset" id="reset" type="button">Reset</button>
+      </section>
+
+      <section id="insights" class="insights" aria-live="polite"></section>
+
+      <section id="kpis" class="kpis" aria-label="Key numbers"></section>
+
+      <section class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>Daily volume and error rate</h2>
+            <p id="chartSub" class="muted">Requests per day with the daily error rate over the top.</p>
+          </div>
+          <div class="legend">
+            <span><i class="swatch bar"></i> Requests</span>
+            <span><i class="swatch line"></i> Error rate</span>
+          </div>
+        </div>
+        <div id="chart" class="chart"></div>
+      </section>
+
+      <section class="card table-card">
+        <div class="card-head">
+          <div>
+            <h2>Services</h2>
+            <p id="tableSub" class="muted">Sorted by error rate. Click a row to filter to that service.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col" class="num">Requests</th>
+                <th scope="col" class="num">Error rate</th>
+                <th scope="col" class="num">P95 latency</th>
+                <th scope="col" class="num">7-day trend</th>
+                <th scope="col" class="spark-col">Error rate shape</th>
+                <th scope="col" class="num cost-col">Cost</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div id="tableEmpty" class="empty" hidden>No services match these filters.</div>
+        </div>
+      </section>
+
+      <section class="card quality">
+        <details id="qualityDetails">
+          <summary>
+            <span>Data quality — what was cleaned</span>
+            <span id="qualityBadge" class="badge neutral">checking…</span>
+          </summary>
+          <div id="qualityBody" class="quality-body"></div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <span id="footerNote">Dependency-free: Node's built-in HTTP server and a vanilla page.</span>
+    </footer>
+
+    <div id="errorBanner" class="error-banner" hidden></div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
