@@ -20,6 +20,44 @@ npm test
 
 There is nothing to install: `package.json` has no dependencies and requires Node 18+.
 
+## Deploy to Netlify
+
+Netlify cannot run a long-lived Node server, so the repo includes a Netlify Function (`netlify/functions/api.js`) that wraps the same sanitiser and analysis, plus a `netlify.toml` that serves `public/` and rewrites `/api/*` to the function.
+
+### Option A — connect the GitHub repo (recommended)
+
+1. Go to <https://app.netlify.com/start> and sign in with GitHub.
+2. Choose **Import an existing project** → **GitHub** → `shiv07-blip/service-usage-dashboard`.
+3. Netlify reads `netlify.toml`, so leave the defaults:
+   - **Build command:** empty (no build needed)
+   - **Publish directory:** `public`
+   - **Functions directory:** `netlify/functions`
+4. Click **Deploy site**. Wait for the deploy to finish.
+5. Open `https://<your-site>.netlify.app` and check `https://<your-site>.netlify.app/api/health`.
+
+Every push to `master` redeploys automatically. When you replace the data file, commit and push and the function is rebuilt with the new data.
+
+### Option B — deploy from the CLI
+
+```bash
+npm install -g netlify-cli
+netlify login
+cd service-dashboard
+netlify init          # create a new Netlify site, or link an existing one
+netlify deploy --prod --dir=public --functions=netlify/functions
+```
+
+The CLI prints the live URL. If you already linked a site, only the last command is needed.
+
+### Verify the deployment
+
+```bash
+curl https://<your-site>.netlify.app/api/health
+curl "https://<your-site>.netlify.app/api/summary?service=payments"
+```
+
+Both should return JSON. If `/api/summary` returns 404, confirm the function directory is `netlify/functions` and the site was deployed with the `netlify.toml` at the repo root.
+
 ## About the bundled data
 
 > **Before submitting, replace `data/service-usage.json` with the real export from the brief.**
@@ -76,13 +114,15 @@ Error rate is `sum(errors) / sum(requests)`. The seven-day trend compares the la
 ## Project layout
 
 ```
-server.js              HTTP server + JSON API
-lib/sanitize.js        tolerant data cleaning and quality reporting
-lib/analyze.js         aggregates, trends, findings
-public/                index.html, styles.css, app.js
+server.js                  HTTP server + JSON API (local / any Node host)
+lib/sanitize.js            tolerant data cleaning and quality reporting
+lib/analyze.js             aggregates, trends, findings
+public/                    index.html, styles.css, app.js
 data/service-usage.json
 scripts/generate-data.js   regenerates the stand-in dataset
-test/                  node:test suites
+netlify.toml               static publish dir + /api rewrite
+netlify/functions/api.js   Netlify Function wrapping the same API
+test/                      node:test suites (including the function handler)
 ```
 
 ## Decisions and what I would change

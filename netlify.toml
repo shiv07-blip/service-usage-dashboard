@@ -1,0 +1,18 @@
+# Netlify deployment configuration.
+# Netlify serves public/ as the static site and runs the API as a function.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Keep the page's existing /api/* calls working by rewriting them to the function.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
